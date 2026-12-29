@@ -1,44 +1,46 @@
 # CompareList
 
-Esempio minimo in C# che confronta due liste di oggetti con LINQ e trova gli elementi presenti in una ma non nell'altra, in entrambe le direzioni.
+**English** | [Italiano](README.it.md)
 
-È un'applicazione console per .NET Framework 4.0, tutta in `CompareList/Program.cs`.
+A minimal C# example that compares two lists of objects with LINQ and finds the items that are in one list but not in the other, in both directions.
 
-![Le due liste e il risultato dei due confronti](docs/img/confronto.png)
+It is a console application for .NET Framework 4.0. All the code is in `CompareList/Program.cs`, about forty lines; the solution is in Visual Studio 2013 format.
 
-## Cosa fa
+![The two lists and the result of the two comparisons](docs/img/confronto.png)
 
-Il programma crea cinque oggetti `Deposito` (una data e una descrizione) e li distribuisce in due liste:
+## What it does
 
-- `depsDb`: i depositi presenti nel database (`dep1`, `dep2`, `dep3`);
-- `depsSiecic`: i depositi presenti nell'altro sistema, chiamato SIECIC nel codice (`dep1` … `dep5`).
+The program creates five `Deposito` objects (a date and a description; "deposito" is Italian for "deposit") and puts them in two lists:
 
-Poi calcola le due differenze con `Except`:
+- `depsDb`: the deposits present in the database (`dep1`, `dep2`, `dep3`);
+- `depsSiecic`: the deposits present in the other system, called SIECIC in the code (`dep1` … `dep5`).
+
+Then it computes the two differences with `Except`:
 
 ```csharp
-var dbNotSiecic = depsDb.Except(depsSiecic).ToList();   // nel database ma non nell'altro sistema
-var siecicNotDb = depsSiecic.Except(depsDb).ToList();   // nell'altro sistema ma non nel database
+var dbNotSiecic = depsDb.Except(depsSiecic).ToList();   // in the database but not in the other system
+var siecicNotDb = depsSiecic.Except(depsDb).ToList();   // in the other system but not in the database
 ```
 
-Il risultato è:
+The result is:
 
-| Lista | Contenuto |
+| List | Content |
 | --- | --- |
-| `dbNotSiecic` | vuota |
+| `dbNotSiecic` | empty |
 | `siecicNotDb` | `dep4`, `dep5` |
 
-Il programma non scrive nulla sulla console: le due liste si guardano con il debugger, mettendo un punto di interruzione sull'ultima riga di `Main`.
+The program writes nothing to the console: the two lists are inspected with the debugger, by setting a breakpoint on the last line of `Main`.
 
-## Il confronto è per riferimento
+## The comparison is by reference
 
-`Deposito` non ridefinisce `Equals` e `GetHashCode`, quindi `Except` considera uguali due elementi solo se sono lo stesso oggetto. Due depositi con la stessa data e la stessa descrizione, ma creati separatamente, sono diversi:
+`Deposito` does not override `Equals` and `GetHashCode`, so `Except` treats two items as equal only when they are the same object. Two deposits with the same date and the same description, but created separately, are different:
 
-- `dep2` e `dep3` hanno gli stessi valori, ma `Except` non li tratta come uguali;
-- `dep4` e `dep5` hanno gli stessi valori e compaiono tutti e due in `siecicNotDb`.
+- `dep2` and `dep3` have the same values, but `Except` does not treat them as equal;
+- `dep4` and `dep5` have the same values and both appear in `siecicNotDb`.
 
-Nell'esempio le due liste contengono gli stessi oggetti, quindi il risultato è quello atteso. Con dati letti da due fonti diverse (un database e un servizio esterno) gli oggetti sarebbero sempre distinti e `Except` restituirebbe l'intera lista.
+In the example the two lists contain the same objects, so the result is the expected one. With data read from two different sources (a database and an external service) the objects would always be distinct, and `Except` would return the whole list.
 
-Per confrontare i valori basta aggiungere a `Deposito`:
+To compare by value, add this to `Deposito`:
 
 ```csharp
 public override bool Equals(object obj)
@@ -53,13 +55,13 @@ public override int GetHashCode()
 }
 ```
 
-Con questa modifica `siecicNotDb` contiene un solo elemento: `dep4` e `dep5` diventano uguali, e `Except` restituisce ogni valore una volta sola. In alternativa si può lasciare la classe com'è e passare a `Except` un `IEqualityComparer<Deposito>`.
+With this change `siecicNotDb` contains a single item: `dep4` and `dep5` become equal, and `Except` returns each value only once. Alternatively, leave the class as it is and pass an `IEqualityComparer<Deposito>` to `Except`.
 
-## Compilare ed eseguire
+## Build and run
 
-Aprire `CompareList.sln` con Visual Studio e avviare con F5.
+Open `CompareList.sln` with Visual Studio and start with F5.
 
-Senza Visual Studio, con il compilatore incluso in Windows:
+Without Visual Studio, with the compiler included in Windows:
 
 ```
 cd CompareList
@@ -67,14 +69,17 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe Program.cs Properties\As
 Program.exe
 ```
 
-## Struttura
+## Structure
 
-| Percorso | Contenuto |
+| Path | Content |
 | --- | --- |
-| `CompareList.sln` | Soluzione di Visual Studio |
-| `CompareList/Program.cs` | `Main` con le due liste e la classe `Deposito` |
-| `CompareList/CompareList.csproj` | Progetto console per .NET Framework 4.0 |
+| `CompareList.sln` | Visual Studio solution (Visual Studio 2013 format) |
+| `CompareList/Program.cs` | `Main` with the two lists, and the `Deposito` class |
+| `CompareList/CompareList.csproj` | Console project for .NET Framework 4.0 |
+| `CompareList/Properties/AssemblyInfo.cs` | Assembly attributes generated by Visual Studio |
+| `CompareList/bin/`, `CompareList/obj/`, `.vs/` | Compiled files and Visual Studio working files left in the repository |
+| `docs/img/confronto.png` | The image shown above |
 
-## Prove
+## Tests
 
-Il 26 dicembre 2026 il codice è stato compilato con `csc` di .NET Framework 4 ed eseguito: termina senza errori e senza output. I risultati della tabella (0 e 2 elementi) e quello della variante con `Equals` (1 elemento) sono stati misurati su copie di prova del sorgente a cui è stata aggiunta la stampa del numero di elementi.
+On 26 December 2026 the code was compiled with the `csc` of .NET Framework 4 and run: it ends with no errors and no output. The results in the table (0 and 2 items) and the result of the variant with `Equals` (1 item) were measured on test copies of the source, with a line added to print the number of items.
