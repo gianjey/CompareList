@@ -78,8 +78,12 @@ Program.exe
 | `CompareList/CompareList.csproj` | Progetto console per .NET Framework 4.0 |
 | `CompareList/Properties/AssemblyInfo.cs` | Attributi dell'assembly generati da Visual Studio |
 | `CompareList/bin/`, `CompareList/obj/`, `.vs/` | File compilati e file di lavoro di Visual Studio rimasti nel repository |
-| `docs/img/confronto.png` | L'immagine mostrata sopra |
+| `docs/img/` | Le due immagini di questa pagina |
 
 ## Prove
 
 Il 26 dicembre 2026 il codice è stato compilato con `csc` di .NET Framework 4 ed eseguito: termina senza errori e senza output. I risultati della tabella (0 e 2 elementi) e quello della variante con `Equals` (1 elemento) sono stati misurati su copie di prova del sorgente a cui è stata aggiunta la stampa del numero di elementi.
+
+Il 30 dicembre 2026 la misura è stata ripetuta allo stesso modo, con `csc` di .NET Framework 4, su due copie di `Program.cs` fuori dal repository: `Prova.cs` aggiunge soltanto due righe `Console.WriteLine` con il numero di elementi di ciascuna lista; `ProvaEquals.cs` aggiunge anche `Equals` e `GetHashCode` mostrati sopra. Questo è il loro output:
+
+![Output delle due copie di prova: 0 e 2 elementi per riferimento, 0 e 1 per valore](docs/img/conteggi.png)
